@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 type WindowShellProps = {
   title: string;
@@ -21,46 +21,37 @@ export default function WindowShell({
   onMinimize,
   onMaximize,
   onFocus,
-  isMaximized = false,
-  isMinimized = false,
+  isMaximized,
+  isMinimized,
   isActive = true,
   minimizedOffset = 0,
   children,
 }: WindowShellProps) {
-  const [localMaximized, setLocalMaximized] =
-    useState(isMaximized);
-  const [localMinimized, setLocalMinimized] =
-    useState(isMinimized);
+  const [uncontrolledMaximized, setUncontrolledMaximized] = useState(false);
+  const [uncontrolledMinimized, setUncontrolledMinimized] = useState(false);
 
-  useEffect(() => {
-    setLocalMaximized(isMaximized);
-  }, [isMaximized]);
-
-  useEffect(() => {
-    setLocalMinimized(isMinimized);
-  }, [isMinimized]);
+  const effectiveMaximized = isMaximized ?? uncontrolledMaximized;
+  const effectiveMinimized = isMinimized ?? uncontrolledMinimized;
 
   const handleMinimize = () => {
-    setLocalMinimized(true);
+    if (isMinimized === undefined) setUncontrolledMinimized(true);
     onMinimize?.();
   };
 
   const handleRestore = () => {
-    setLocalMinimized(false);
+    if (isMinimized === undefined) setUncontrolledMinimized(false);
     onFocus?.();
   };
 
   const handleMaximize = () => {
-    const nextState = !localMaximized;
-
-    setLocalMaximized(nextState);
-    setLocalMinimized(false);
+    if (isMaximized === undefined) setUncontrolledMaximized((prev) => !prev);
+    if (isMinimized === undefined) setUncontrolledMinimized(false);
 
     onMaximize?.();
     onFocus?.();
   };
 
-  if (localMinimized) {
+  if (effectiveMinimized) {
     return (
       <div
         onClick={(event) => {
@@ -95,7 +86,7 @@ export default function WindowShell({
         onFocus?.();
       }}
       className={
-        localMaximized
+        effectiveMaximized
           ? `absolute inset-x-0 bottom-8 top-0 flex flex-col bg-[#060b14] ${
               isActive ? "z-50" : "z-30"
             }`
@@ -156,15 +147,15 @@ export default function WindowShell({
               handleMaximize();
             }}
             className="flex h-7 w-7 items-center justify-center rounded-md text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-100"
-            title={localMaximized ? "Restore" : "Maximize"}
+            title={effectiveMaximized ? "Restore" : "Maximize"}
             aria-label={
-              localMaximized
+              effectiveMaximized
                 ? "Restore window"
                 : "Maximize window"
             }
           >
             <span className="text-xs">
-              {localMaximized ? "❐" : "□"}
+              {effectiveMaximized ? "❐" : "□"}
             </span>
           </button>
 
